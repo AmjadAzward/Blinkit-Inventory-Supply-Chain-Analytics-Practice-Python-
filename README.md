@@ -1,5 +1,7 @@
 # Blinkit inventory and supply chain analytics
 
+[Open the live dashboard](https://amjadazward.github.io/Blinkit-Inventory-Supply-Chain-Analytics-Practice-Python-/)
+
 Explore 10,000 orders across 100 stores in a quick-commerce practice dataset. Select a store to compare order value, delivery performance, inventory alerts and returns. The charts rank up to ten categories by order value and reorder alerts.
 
 ## Run locally
