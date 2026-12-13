@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blinkit | Supply chain overview</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f6ef;color:#153d32;font:16px system-ui;margin:0}
+main{max-width:1160px;margin:auto;padding:5vw 4vw}header,section{display:flex;gap:16px;flex-wrap:wrap}
+header{align-items:center;justify-content:space-between}b{background:#ffdc46;padding:6px 12px;border-radius:6px}
+h1{font-size:clamp(30px,4vw,48px);letter-spacing:-.05em;margin:22px 0}
+select,article{border:1px solid #dde2da;border-radius:16px;background:white;color:inherit;padding:20px}
+select{font:inherit;padding:10px}section{margin:20px 0}article{flex:1 1 155px}
+strong{display:block;font-size:26px;margin-top:12px}article:first-child{background:#104e3e;color:white}
+#charts article{flex:1 1 360px;background:white;color:inherit;padding:26px}
+h2{font-size:20px;margin:0 0 24px}.row{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.track{background:#edf1eb;height:10px;border-radius:8px;margin:7px 0 17px;overflow:hidden}
+.track div{background:#148361;height:100%}#stock .track div{background:#efa938}
+footer{color:#48665a;font-size:14px;line-height:1.6}
+</style>
+<main>
+<header><div><b>Blinkit</b> &nbsp; Practice dataset<h1>Supply chain overview</h1></div>
+<label>Store &nbsp;<select id="store"><option value="">All stores</option></select></label></header>
+<section id="cards" aria-live="polite"></section>
+<section id="charts"><article><h2>Order value by category</h2><div id="sales"></div></article>
+<article><h2>Inventory at or below reorder level</h2><div id="stock"></div></article></section>
+<footer>On-time orders arrived by the expected delivery time. Order value excludes refund adjustments.
+Inventory counts store and product pairs in the supplied snapshot. Each chart shows up to ten categories.</footer>
+</main>
+<script>
+const data = /*DATA*/;
+const store = document.querySelector('#store');
+for (const id of new Set(data.map(row => row[0]))) store.add(new Option(id,id));
+const number = n => n.toLocaleString('en-IN');
+const money = n => '₹' + number(n);
+function render(){
+  const rows = data.filter(row => !store.value || row[0] === store.value);
+  const sum = i => rows.reduce((total,row) => total + row[i],0);
+  const metrics = [['Orders',number(sum(2))],['Order value',money(sum(3))],
+    ['On time',sum(2) ? (100*sum(4)/sum(2)).toFixed(1)+'%' : '—'],
+    ['Reorder alerts',sum(5)],['Returns',sum(6)]];
+  document.querySelector('#cards').innerHTML = metrics.map(([label,value]) =>
+    `<article>${label}<strong>${value}</strong></article>`).join('');
+  function chart(selector,index,format){
+    const totals = new Map();
+    for(const row of rows) totals.set(row[1],(totals.get(row[1]) || 0)+row[index]);
+    const ranked = [...totals].sort((a,b)=>b[1]-a[1]).slice(0,10);
+    const container = document.querySelector(selector);
+    container.replaceChildren();
+    for(const [category,value] of ranked){
+      const line = document.createElement('div');
+      line.className = 'row';
+      line.textContent = category;
+      line.appendChild(document.createElement('span')).textContent = format(value);
+      const track = document.createElement('div');
+      track.className = 'track';
+      track.appendChild(document.createElement('div')).style.width = 100*value/(ranked[0][1] || 1)+'%';
+      container.append(line,track);
+    }
+  }
+  chart('#sales',3,money);
+  chart('#stock',5,number);
+}
+store.onchange = render;
+render();
+</script>
+</html>
